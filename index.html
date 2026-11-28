@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siber Ajan Eğitimi</title>
+<style>
+:root{--bg:#010a03;--panel:#03150a;--line:#0f4a22;--txt:#c8ffd9;--mut:#5fae7a;--neon:#00ff41;--blue:#39ff88;--red:#ff4d6d;--yel:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#06361a,var(--bg) 65%);color:var(--txt);font-family:Consolas,"Courier New",monospace;min-height:100vh}
+#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px;position:relative;z-index:2}
+header{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;position:sticky;top:8px;z-index:5}
+.logo{font-family:Consolas,"Courier New",monospace;color:var(--neon);font-weight:700;letter-spacing:1px}
+.stat{font-size:14px;color:var(--mut)}
+.stat b{display:block;font-size:20px;color:var(--txt);font-family:Consolas,monospace}
+#rank{color:var(--yel)}#score{color:var(--neon)}
+.steps{display:flex;gap:6px;margin:14px 0}
+.step{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.step.on{background:var(--blue)}.step.done{background:var(--neon)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 0 30px rgba(56,189,248,.05)}
+h2{margin:0 0 6px;font-size:22px;color:var(--blue)}
+p{line-height:1.55}.mut{color:var(--mut)}
+input[type=text],input[type=password]{width:100%;padding:12px 14px;background:#060a12;border:1px solid var(--line);color:var(--neon);border-radius:10px;font:18px Consolas,monospace;outline:none}
+input:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,255,156,.15)}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 20px;font:600 15px inherit;font-family:inherit;transition:.15s}
+.btn{background:var(--neon);color:#00170d}.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{background:var(--line);color:var(--mut);cursor:not-allowed}
+.safe{background:#0f3d2e;color:var(--neon);border:1px solid var(--neon)}
+.trap{background:#3d1020;color:var(--red);border:1px solid var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bar{height:12px;background:#060a12;border-radius:8px;overflow:hidden;margin:14px 0 6px;border:1px solid var(--line)}
+#fill{height:100%;width:0;background:var(--red);transition:.3s}
+ul.chk{list-style:none;padding:0;margin:12px 0}
+ul.chk li{padding:4px 0;color:var(--mut)}ul.chk li.ok{color:var(--neon)}
+ul.chk li::before{content:"✖ ";color:var(--red)}ul.chk li.ok::before{content:"✔ ";color:var(--neon)}
+.crack{font-family:Consolas,monospace;font-size:15px}
+.crack b{color:var(--yel);font-size:20px}
+.mail{background:#060a12;border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.mail .meta{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px;font-family:Consolas,monospace}
+.mail .meta div{margin:3px 0}.mail .meta span{color:var(--mut)}
+.mail a{color:var(--blue);text-decoration:underline;cursor:pointer}
+.linkbar{margin-top:10px;font:13px Consolas,monospace;color:var(--yel);background:#141c2c;padding:6px 10px;border-radius:6px;word-break:break-all}
+.box{margin-top:14px;padding:14px;border-radius:10px;display:none;line-height:1.5}
+.box.good{display:block;background:#0b2e22;border:1px solid var(--neon);color:#b9ffe0}
+.box.bad{display:block;background:#33121c;border:1px solid var(--red);color:#ffc2cf}
+.cipher{font:700 38px Consolas,monospace;letter-spacing:8px;color:var(--red);text-align:center;margin:14px 0;text-shadow:0 0 12px rgba(255,77,109,.5)}
+.ruler{overflow-x:auto;padding-bottom:6px}
+.ruler table{border-collapse:collapse;margin:auto;font:15px Consolas,monospace}
+.ruler td{width:30px;height:34px;text-align:center;border:1px solid var(--line)}
+.ruler tr:first-child td{color:var(--red)}.ruler tr:last-child td{color:var(--neon)}
+.ruler td.hl{background:#1a2a4a}
+.cert{border:3px double var(--yel);padding:28px 18px;text-align:center;border-radius:14px;background:linear-gradient(160deg,#101a2e,#0a0f1c)}
+.cert h1{color:var(--yel);margin:4px 0 14px;font-size:clamp(22px,5vw,32px);letter-spacing:2px}
+.cert .name{font:700 clamp(28px,7vw,44px) Georgia,serif;color:var(--neon);margin:12px 0}
+.cert .big{font:700 40px Consolas,monospace;color:var(--blue)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.hide{display:none}
+header,.card{background:rgba(1,14,6,.88);box-shadow:0 0 24px rgba(0,255,65,.15);border-color:#0f6a30}
+h2,.logo{text-shadow:0 0 10px rgba(0,255,65,.7)}
+input[type=text],.bar,.mail{background:#010802}
+.ruler td.hl{background:#0b3a1c}
+.linkbar{background:#052410}
+.cert{background:linear-gradient(160deg,#04200e,#010a03)}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div class="logo">&gt;_ SİBER AJAN</div>
+    <div class="stat">Oyuncu<b id="pname">-</b></div>
+    <div class="stat">Puan<b id="score">0</b></div>
+    <div class="stat">Rütbe<b id="rank">ÇAYLAK</b></div>
+  </header>
+  <div class="steps"><div class="step" id="s1"></div><div class="step" id="s2"></div><div class="step" id="s3"></div></div>
+
+  <section class="card" id="intro">
+    <h2>Göreve Hoş Geldin</h2>
+    <p class="mut">Çaylak olarak başlıyorsun. 3 görevi tamamla: <b>Uzman</b> ol, sonra <b>Ajan</b> rütbesini kazan ve resmi sertifikanı al.</p>
+    <input type="text" id="nameIn" maxlength="24" placeholder="Ajan adını yaz...">
+    <div class="row"><button class="btn" id="startBtn" disabled>Göreve Başla</button></div>
+  </section>
+
+  <section class="card hide" id="m1">
+    <h2>Görev 1: Kırılmaz Şifre</h2>
+    <p class="mut">Yeni bir şifre oluştur. Yazdıkça gücü anlık ölçülür.</p>
+    <input type="text" id="pw" placeholder="Şifreni yaz..." autocomplete="off" spellcheck="false">
+    <div class="bar"><div id="fill"></div></div>
+    <div class="crack">Tahmini kırılma süresi: <b id="crack">1 saniye</b></div>
+    <ul class="chk" id="chk">
+      <li data-k="len">En az 8 karakter</li>
+      <li data-k="up">Büyük harf (A-Z)</li>
+      <li data-k="lo">Küçük harf (a-z)</li>
+      <li data-k="num">Rakam (0-9)</li>
+      <li data-k="sp">Özel karakter (!@#$%...)</li>
+    </ul>
+    <button class="btn" id="m1Btn" disabled>Görevi Tamamla (+100)</button>
+  </section>
+
+  <section class="card hide" id="m2">
+    <h2>Görev 2: Oltalama E-Posta Avı</h2>
+    <p class="mut">E-posta <b id="mailNo">1</b>/3 — Göndereni, yazımı ve bağlantıyı incele. Güvenli mi, tuzak mı?</p>
+    <div class="mail" id="mailView"></div>
+    <div class="row" id="mailBtns">
+      <button class="safe" data-a="safe">✔ Güvenli</button>
+      <button class="trap" data-a="trap">⚠ Tuzak</button>
+    </div>
+    <div class="box" id="mailBox"></div>
+    <div class="row"><button class="btn hide" id="mailNext">Sonraki</button></div>
+  </section>
+
+  <section class="card hide" id="m3">
+    <h2>Görev 3: Sezar Şifreleme Çözücü</h2>
+    <p>Gizli ajan mesajı, alfabede <b>1 harf ileri</b> kaydırılarak şifrelendi. Her harfi <b>1 geri</b> alarak çöz.</p>
+    <div class="cipher" id="cipher"></div>
+    <div class="ruler" id="ruler"></div>
+    <p class="mut" style="text-align:center">Üst satır şifreli harf, alt satır gerçek harf.</p>
+    <input type="text" id="ans" placeholder="Çözülmüş kelimeyi yaz..." autocomplete="off" spellcheck="false">
+    <div class="box" id="cBox"></div>
+    <div class="row"><button class="btn" id="m3Btn">Çöz ve Gönder (+150)</button></div>
+  </section>
+
+  <section class="card hide" id="end">
+    <div class="cert">
+      <div style="font-size:48px">🛡️</div>
+      <h1>RESMİ SİBER AJAN SERTİFİKASI</h1>
+      <p class="mut">Bu belge, aşağıda adı yazılı kişinin tüm siber güvenlik görevlerini başarıyla tamamladığını onaylar.</p>
+      <div class="name" id="certName"></div>
+      <p>Rütbe: <b style="color:var(--yel)">AJAN</b></p>
+      <div class="big"><span id="certScore">0</span> PUAN</div>
+      <p class="mut" id="certDate"></p>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="location.reload()">Yeniden Oyna</button></div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let score=0,done=0,player="";
+const show=id=>{["intro","m1","m2","m3","end"].forEach(s=>$(s).classList.toggle("hide",s!==id))};
+function addScore(n){
+  score+=n;$("score").textContent=score;
+}
+function updateRank(){
+  $("rank").textContent=done>=3?"AJAN":done>=2?"UZMAN":"ÇAYLAK";
+  [1,2,3].forEach(i=>{$("s"+i).className="step"+(done>=i?" done":done===i-1?" on":"")});
+}
+
+/* Giriş */
+$("nameIn").addEventListener("input",e=>{$("startBtn").disabled=e.target.value.trim().length<2});
+$("nameIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("startBtn").disabled)$("startBtn").click()});
+$("startBtn").onclick=()=>{
+  player=$("nameIn").value.trim();$("pname").textContent=player;
+  updateRank();show("m1");
+};
+
+/* Görev 1 */
+const times=["1 saniye","3 dakika","5 saat","2 ay","15 yıl","100 yıl"];
+const colors=["#ff4d6d","#ff4d6d","#fb923c","#fbbf24","#a3e635","#00ff9c"];
+$("pw").addEventListener("input",()=>{
+  const v=$("pw").value;
+  const r={len:v.length>=8,up:/[A-Z]/.test(v),lo:/[a-z]/.test(v),num:/\d/.test(v),sp:/[^A-Za-z0-9]/.test(v)};
+  let n=0;
+  document.querySelectorAll("#chk li").forEach(li=>{const ok=r[li.dataset.k];li.classList.toggle("ok",ok);if(ok)n++});
+  $("fill").style.width=(n/5*100)+"%";
+  $("fill").style.background=colors[n];
+  $("crack").textContent=times[n];
+  $("m1Btn").disabled=n<5;
+});
+$("m1Btn").onclick=()=>{addScore(100);done=1;updateRank();show("m2");loadMail()};
+
+/* Görev 2 */
+const mails=[
+ {from:"destek@garanti-bankam-guvenlik.com",subj:"ACİL: Hesabınız 24 saat içinde kapatılacak!!",
+  body:"Sayın müşterimiz,<br>Hesabınızda olağan dışı işlem tespit edildi. Hesabınız kapatılmadan önce bilgilerinizi dogrulayın yoksa paranız kaybolabilir.<br><br><a>Hesabımı Hemen Doğrula</a>",
+  link:"http://garanti-bankam-guvenlik.com.hesap-dogrula.xyz/login",trap:true,
+  why:"Gönderici adresi resmi bir banka alanı değil, bağlantının gerçek adresi (.xyz) farklı, acele ettirme ve yazım hatası (“dogrulayın”) var. Klasik oltalama!",
+  hint:"Gönderici alan adına ve bağlantının gerçek adresine dikkatle bak. Aceleci bir dil var mı?"},
+ {from:"duyuru@okulumuz.k12.tr",subj:"Veli Toplantısı Duyurusu",
+  body:"Değerli öğrenciler ve velilerimiz,<br>Dönem sonu veli toplantımız Cuma günü saat 15.00’te okul konferans salonunda yapılacaktır. Ayrıntılar okul web sitemizdeki duyurular bölümündedir.<br><br><a>Okul Duyuruları Sayfası</a>",
+  link:"https://www.okulumuz.k12.tr/duyurular",trap:false,
+  why:"Gönderici okulun resmi alan adından geliyor, bağlantı aynı alan adına gidiyor, dil sakin ve yazım hatası yok. Şifre ya da para istenmiyor. Güvenli!",
+  hint:"Gönderici ve bağlantı aynı alan adında mı? Senden gizli bir bilgi isteniyor mu?"},
+ {from:"odul@hediye-cekilisi-kazandin.net",subj:"Tebrikler! Yeni telefon kazandınız 🎁",
+  body:"Tebrikler!!! Çekilişimizde 1 adet akıllı telefon kazandınız. Ödülünüzü almak için kargo ücreti ve kart bilgilerinizi aşağıdaki linke giriniz. Sadece 1 saat süreniz var!<br><br><a>Ödülümü Al</a>",
+  link:"http://bit.ly-odul-kazan.ru/kart-bilgisi",trap:true,
+  why:"Katılmadığın bir çekiliş, kart bilgisi isteme, süre baskısı ve şüpheli (.ru) bağlantı. Gerçek ödüller para veya kart bilgisi istemez. Tuzak!",
+  hint:"Hiç katılmadığın bir çekilişi kazanmak mümkün mü? Neden kart bilgisi istiyorlar?"}
+];
+let mi=0,locked=false;
+function loadMail(){
+  const m=mails[mi];locked=false;
+  $("mailNo").textContent=mi+1;
+  $("mailView").innerHTML=`<div class="meta"><div><span>Kimden:</span> ${m.from}</div><div><span>Konu:</span> ${m.subj}</div></div><div>${m.body}</div><div class="linkbar">🔗 Bağlantı adresi: ${m.link}</div>`;
+  $("mailBox").className="box";$("mailNext").classList.add("hide");$("mailBtns").classList.remove("hide");
+  $("mailNext").textContent=mi===2?"Son Göreve Geç":"Sonraki E-posta";
+}
+$("mailBtns").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||locked)return;
+  const m=mails[mi],guessTrap=b.dataset.a==="trap";
+  if(guessTrap===m.trap){
+    locked=true;addScore(100);
+    $("mailBox").className="box good";
+    $("mailBox").innerHTML="✅ <b>Doğru! +100 puan</b><br>"+m.why;
+    $("mailBtns").classList.add("hide");$("mailNext").classList.remove("hide");
+  }else{
+    $("mailBox").className="box bad";
+    $("mailBox").innerHTML="❌ <b>Yanlış, tekrar dene.</b><br>💡 İpucu: "+m.hint;
+  }
+});
+$("mailNext").onclick=()=>{
+  mi++;
+  if(mi<3)loadMail();
+  else{done=2;updateRank();show("m3");loadCaesar()}
+};
+
+/* Görev 3 */
+const AB="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".split("");
+const WORD="SİBER";
+const enc=w=>w.split("").map(c=>AB[(AB.indexOf(c)+1)%AB.length]).join("");
+function loadCaesar(){
+  const e=enc(WORD);$("cipher").textContent=e;
+  let t="<table><tr>",b="<tr>";
+  AB.forEach((c,i)=>{
+    const hl=e.includes(c)?' class="hl"':"";
+    t+=`<td${hl}>${AB[(i+1)%AB.length]}</td>`;b+=`<td${hl}>${c}</td>`;
+  });
+  $("ruler").innerHTML=t+"</tr>"+b+"</tr></table>";
+}
+const norm=s=>s.toLocaleUpperCase("tr").replace(/İ/g,"I").trim();
+function checkCaesar(){
+  if(norm($("ans").value)===norm(WORD)){
+    addScore(150);done=3;updateRank();
+    $("cBox").className="box good";
+    $("cBox").innerHTML="✅ <b>Mesaj çözüldü! +150 puan</b><br>Şifrelenmiş "+enc(WORD)+" kelimesinin gerçek hali: "+WORD+".";
+    $("m3Btn").disabled=true;
+    setTimeout(finish,1500);
+  }else{
+    $("cBox").className="box bad";
+    $("cBox").innerHTML="❌ Olmadı. 💡 Cetvelde üst satırdaki harfi bul, alttaki harfi oku (her harfi 1 geri al).";
+  }
+}
+$("m3Btn").onclick=checkCaesar;
+$("ans").addEventListener("keydown",e=>{if(e.key==="Enter")checkCaesar()});
+
+/* Final */
+function finish(){
+  $("certName").textContent=player;$("certScore").textContent=score;
+  $("certDate").textContent=new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+  show("end");confetti();
+}
+function confetti(){
+  const c=$("confetti"),x=c.getContext("2d");
+  c.width=innerWidth;c.height=innerHeight;
+  const cols=["#00ff9c","#38bdf8","#fbbf24","#ff4d6d","#a78bfa"];
+  const ps=Array.from({length:180},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1.5+Math.random()*3,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;
+  (function draw(){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(++f<420)requestAnimationFrame(draw);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+updateRank();
+
+/* Matrix yağmuru */
+(function(){
+  const c=$("matrix"),x=c.getContext("2d"),chars="01アイウエオカキクケコサシスセソ<>/{}$#".split("");
+  let cols,drops;
+  function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/16);drops=Array.from({length:cols},()=>Math.random()*-50)}
+  size();addEventListener("resize",size);
+  setInterval(()=>{
+    x.fillStyle="rgba(1,10,3,.12)";x.fillRect(0,0,c.width,c.height);
+    x.font="15px monospace";
+    drops.forEach((y,i)=>{
+      x.fillStyle=Math.random()>.96?"#d8ffe4":"#00ff41";
+      x.fillText(chars[Math.floor(Math.random()*chars.length)],i*16,y*16);
+      drops[i]=y*16>c.height&&Math.random()>.975?0:y+1;
+    });
+  },50);
+})();
+</script>
+</body>
+</html>
